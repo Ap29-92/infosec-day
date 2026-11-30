@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Міжнародний день захисту інформації · International Computer Security Day</title>
+<meta name="description" content="30 листопада — Міжнародний день захисту інформації. Вітання для тих, хто стоїть на варті даних.">
+<style>
+  :root { --navy:#0b2a55; --navy2:#12386f; --yellow:#ffc20e; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; background:var(--navy); color:#fff; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  html[lang="en"] .ua, html[lang="uk"] .en { display:none !important; }
+  .hero { position:relative; min-height:380px; background:var(--navy) url(img/hero_wide.jpg) center/cover no-repeat; display:flex; flex-direction:column; justify-content:space-between; padding:20px 20px 64px; }
+  .hero::after { content:""; position:absolute; left:0; right:0; bottom:0; height:90px; background:linear-gradient(to bottom, rgba(11,42,85,0), var(--navy)); pointer-events:none; }
+  .top { position:relative; z-index:2; display:flex; justify-content:space-between; align-items:flex-start; }
+  .badge { display:flex; align-items:center; gap:10px; font-weight:700; letter-spacing:.08em; font-size:13px; color:var(--yellow); text-transform:uppercase; }
+  .badge svg { width:46px; filter:drop-shadow(0 3px 8px rgba(0,0,0,.45)); }
+  .lang { display:flex; border:1.5px solid rgba(255,255,255,.35); border-radius:999px; overflow:hidden; background:rgba(11,42,85,.6); }
+  .lang button { background:transparent; color:#fff; border:0; padding:7px 13px; font-weight:700; font-size:13px; cursor:pointer; }
+  .lang button.on { background:var(--yellow); color:var(--navy); }
+  .hero-t { position:relative; z-index:1; max-width:720px; width:100%; margin:0 auto; text-shadow:0 2px 12px rgba(0,0,0,.6); }
+  .date { color:var(--yellow); font-weight:700; letter-spacing:.14em; font-size:14px; text-transform:uppercase; }
+  h1 { font-size:clamp(28px,5.2vw,46px); line-height:1.15; margin:8px 0 0; }
+  main { width:100%; max-width:720px; margin:-6px auto 0; padding:0 16px 36px; text-align:center; position:relative; z-index:2; }
+  .card { background:rgba(18,56,111,.92); border:1px solid rgba(255,255,255,.16); border-left:4px solid var(--yellow); border-radius:16px; padding:22px 24px; text-align:left; line-height:1.6; font-size:17px; box-shadow:0 10px 30px rgba(0,0,0,.25); }
+  .card p { margin:0 0 14px; } .card p:last-child { margin:0; }
+  .sign { text-align:right; color:var(--yellow); font-weight:600; }
+  .btns { display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin-top:26px; }
+  .btn { display:inline-block; text-decoration:none; font-weight:700; font-size:17px; padding:14px 26px; border-radius:12px; min-width:230px; text-align:center; transition:.15s; }
+  .btn.primary { background:var(--yellow); color:var(--navy); }
+  .btn.ghost { border:2px solid var(--yellow); color:var(--yellow); background:rgba(11,42,85,.6); }
+  .btn:hover { filter:brightness(1.1); transform:translateY(-1px); }
+  @media (max-width:520px) { .hero { min-height:330px; padding-bottom:54px; } .card { padding:18px; font-size:16px; } }
+</style>
+</head>
+<body>
+  <header class="hero">
+    <div class="top">
+      <div class="badge">
+        <svg viewBox="0 0 100 108" aria-hidden="true"><path d="M50 3 L89 17 V56 C89 82 69 97 50 104 C31 97 11 82 11 56 V17 Z" fill="#ffc20e"/><path d="M30 55 L45 70 L72 40" fill="none" stroke="#0b2a55" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>30.11 · Security Day</span>
+      </div>
+      <div class="lang"><button data-setlang="uk">UA</button><button data-setlang="en">EN</button></div>
+    </div>
+    <div class="hero-t">
+      <div class="date"><span class="ua">30 листопада · Міжнародний день захисту інформації</span><span class="en">November 30 · International Computer Security Day</span></div>
+      <h1><span class="ua">З Міжнародним днем захисту інформації!</span><span class="en">Happy International Computer Security Day!</span></h1>
+    </div>
+  </header>
+  <main>
+    <div class="card ua">
+      <p><b>Шановні колеги, друзі та всі, хто щодня стоїть на варті даних!</b></p>
+      <p>Вітаємо вас із Міжнародним днем захисту інформації!</p>
+      <p>Ваша робота рідко буває помітною: найкращий результат — це коли нічого не сталося. Та саме від неї залежить стійкість будь-якої компанії чи державної установи, безперервність послуг, на які покладаються мільйони людей, — і спокій звичайного людського життя: безпека банківської картки, особистого листування, фото, медичних даних і довіри до всього цифрового довкола нас.</p>
+      <p>Дякуємо за вашу уважність, терпіння та вміння пояснювати складне простими словами. За кожен вчасно закритий ризик, за кожну перевірку, яку ніхто не бачить, і за кожну нічну тривогу, що виявилася хибною — бо так і має бути.</p>
+      <p>Ми віримо в краще: що культура безпеки стане для кожного такою ж природною, як пристебнути ремінь; що технології працюватимуть на людей, а не проти них; що приватність буде правом, а не привілеєм. Нехай атаки зустрічають міцний захист, а ваші зусилля — заслужену повагу.</p>
+      <p class="sign">З повагою і вдячністю,<br>Анатолій Процюк</p>
+    </div>
+    <div class="card en">
+      <p><b>Dear colleagues, friends, and everyone who guards data every day!</b></p>
+      <p>Happy International Computer Security Day!</p>
+      <p>Your work is rarely visible: the best result is when nothing happens. Yet the resilience of every company and public institution depends on it — the continuity of the services millions of people rely on, and the peace of ordinary life: the safety of a bank card, private messages, photos, medical records, and trust in everything digital around us.</p>
+      <p>Thank you for your attention, your patience, and your ability to explain complex things in simple words. For every risk closed in time, every check nobody sees, and every night-time alarm that turned out to be false — because that is exactly how it should be.</p>
+      <p>We believe in a better future: where a culture of security becomes as natural as fastening a seat belt; where technology works for people, not against them; where privacy is a right, not a privilege. May attacks meet strong defences, and your efforts meet the respect they deserve.</p>
+      <p class="sign">With respect and gratitude,<br>Anatolii Protsiuk</p>
+    </div>
+    <div class="btns">
+      <a class="btn primary" href="game.html"><span class="ua">🛡️ Зіграти в гру</span><span class="en">🛡️ Play the game</span></a>
+      <a class="btn ghost" href="history.html"><span class="ua">📜 Історія свята</span><span class="en">📜 History of the day</span></a>
+    </div>
+  </main>
+<script>
+(function(){var H=document.documentElement,k='lang-wide',l=null;try{l=localStorage.getItem(k)}catch(e){}
+if(!l){var n=(navigator.language||'uk').toLowerCase();l=n.indexOf('en')===0?'en':'uk';}
+function set(x){H.lang=x;try{localStorage.setItem(k,x)}catch(e){}document.querySelectorAll('[data-setlang]').forEach(function(b){b.classList.toggle('on',b.dataset.setlang===x)});}
+set(l);document.querySelectorAll('[data-setlang]').forEach(function(b){b.onclick=function(){set(b.dataset.setlang)}});})();
+</script>
+</body>
+</html>

@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Захисти дані · Protect the Data</title>
+<style>
+  :root { --navy:#0b2a55; --navy2:#12386f; --yellow:#ffc20e; --red:#e5484d; }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; background:var(--navy); color:#fff; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+         display:flex; flex-direction:column; align-items:center; gap:12px; padding:14px; touch-action:manipulation; }
+  html[lang="en"] .ua, html[lang="uk"] .en { display:none !important; }
+  header { display:flex; align-items:center; gap:12px; width:100%; max-width:480px; padding:12px 14px; border-radius:12px; background:var(--navy) url(img/hero_wide_game.jpg) center/cover no-repeat; border:1px solid rgba(255,255,255,.12); }
+  header svg { width:38px; flex:none; filter:drop-shadow(0 2px 6px rgba(0,0,0,.5)); }
+  header h1 { font-size:16px; margin:0; line-height:1.25; flex:1; font-weight:700; text-shadow:0 1px 8px rgba(0,0,0,.7); }
+  header h1 small { display:block; font-weight:400; opacity:.85; font-size:12px; }
+  .lang { display:flex; border:1.5px solid rgba(255,255,255,.35); border-radius:999px; overflow:hidden; background:rgba(11,42,85,.6); flex:none; }
+  .lang button { background:transparent; color:#fff; border:0; padding:6px 11px; font-weight:700; font-size:12px; cursor:pointer; border-radius:0; }
+  .lang button.on { background:var(--yellow); color:var(--navy); }
+  .hud { display:flex; justify-content:space-between; width:100%; max-width:480px; font-weight:600; }
+  .hud b { color:var(--yellow); }
+  .wrap { position:relative; width:100%; max-width:480px; aspect-ratio:1; }
+  canvas { width:100%; height:100%; display:block; border-radius:10px; border:3px solid var(--navy2); background:#102c57; }
+  .overlay { position:absolute; inset:0; display:none; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:22px; gap:12px; background:rgba(8,26,56,.94); border-radius:10px; overflow:auto; }
+  .overlay.show { display:flex; }
+  .overlay h2 { margin:0; font-size:24px; color:var(--yellow); line-height:1.25; }
+  .overlay p { margin:0; font-size:14px; line-height:1.45; max-width:380px; opacity:.95; }
+  button { background:var(--yellow); color:var(--navy); border:0; border-radius:8px; padding:10px 22px; font-size:16px; font-weight:700; cursor:pointer; }
+  .pad { display:grid; grid-template-columns:repeat(3,58px); grid-template-rows:repeat(2,52px); gap:6px; }
+  .pad button { padding:0; background:var(--navy2); color:#fff; font-size:22px; border:1px solid #2b4f8a; }
+  .pad .u{grid-column:2} .pad .l{grid-column:1;grid-row:2} .pad .d{grid-column:2;grid-row:2} .pad .r{grid-column:3;grid-row:2}
+  .lvls { display:flex; flex-direction:column; gap:10px; width:100%; max-width:260px; }
+  .lvls button { width:100%; }
+  .lvls button small { display:block; font-weight:400; font-size:13px; opacity:.8; }
+  .ghost { background:transparent; color:var(--yellow); border:2px solid var(--yellow); padding:8px 18px; font-size:14px; }
+  @media (max-width:520px) {
+    .overlay { padding:12px; gap:7px; }
+    .overlay h2 { font-size:19px; }
+    .overlay p { font-size:13px; line-height:1.35; }
+    .overlay .hint { display:none; }
+    .lvls { gap:7px; max-width:230px; }
+    .lvls button { padding:8px 12px; font-size:15px; }
+    .lvls button small { display:none; }
+  }
+  footer { opacity:.65; text-align:center; max-width:480px; font-size:12px; line-height:1.5; }
+  footer a { color:var(--yellow); }
+</style>
+</head>
+<body>
+<header>
+  <svg viewBox="0 0 100 108" aria-hidden="true"><path d="M50 3 L89 17 V56 C89 82 69 97 50 104 C31 97 11 82 11 56 V17 Z" fill="#ffc20e"/><path d="M30 55 L45 70 L72 40" fill="none" stroke="#0b2a55" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <h1><span class="ua">Захисти дані</span><span class="en">Protect the Data</span><small><span class="ua">30 листопада · День захисту інформації</span><span class="en">November 30 · Computer Security Day</span></small></h1>
+  <div class="lang"><button data-setlang="uk">UA</button><button data-setlang="en">EN</button></div>
+</header>
+
+<div class="hud"><span><span class="ua">Ключі:</span><span class="en">Keys:</span> <b id="score">0</b> / <span id="goal"></span></span><span><span class="ua">Рекорд:</span><span class="en">Best:</span> <b id="best">0</b></span></div>
+
+<div class="wrap">
+  <canvas id="c" width="480" height="480"></canvas>
+
+  <div id="start" class="overlay show">
+    <h2>🛡️ <span class="ua">Захисти дані</span><span class="en">Protect the Data</span></h2>
+    <p class="ua">Збирайте <b>ключі шифрування</b> (жовті) і нарощуйте захищений ланцюжок даних. Оминайте <b>віруси</b> (червоні), стіни та власний ланцюжок.</p>
+    <p class="en">Collect <b>encryption keys</b> (yellow) and grow your protected data chain. Avoid <b>viruses</b> (red), walls, and your own chain.</p>
+    <p class="hint ua" style="opacity:.7">Керування: стрілки / WASD, свайп або кнопки. Пауза — пробіл.</p>
+    <p class="hint en" style="opacity:.7">Controls: arrows / WASD, swipe, or buttons. Space to pause.</p>
+    <p style="margin-top:4px"><b class="ua">Оберіть швидкість:</b><b class="en">Choose speed:</b></p>
+    <div class="lvls">
+      <button class="lvl" data-l="1">🐢 <span class="ua">Повільно</span><span class="en">Slow</span><small class="ua">для розминки, без поспіху</small><small class="en">warm-up, no rush</small></button>
+      <button class="lvl" data-l="2">🛡️ <span class="ua">Середньо</span><span class="en">Medium</span><small class="ua">звичайний темп</small><small class="en">normal pace</small></button>
+      <button class="lvl" data-l="3">⚡ <span class="ua">Швидко</span><span class="en">Fast</span><small class="ua">для досвідчених</small><small class="en">for the experienced</small></button>
+    </div>
+  </div>
+
+  <div id="over" class="overlay">
+    <h2><span class="ua">Інцидент! 🚨</span><span class="en">Incident! 🚨</span></h2>
+    <p id="overTxt"></p>
+    <button id="againBtn"><span class="ua">Спробувати ще</span><span class="en">Try again</span></button>
+    <button class="ghost" id="changeLvl1"><span class="ua">Змінити швидкість</span><span class="en">Change speed</span></button>
+  </div>
+
+  <div id="win" class="overlay">
+    <h2>🎉 <span class="ua">Вітаємо з Міжнародним днем захисту інформації!</span><span class="en">Happy International Computer Security Day!</span></h2>
+    <p class="ua">Ви зібрали всі ключі й довели: безпека — це уважність, оновлення та обережність з підозрілими посиланнями й листами.</p>
+    <p class="en">You collected every key and proved that security is attention, updates, and caution with suspicious links and emails.</p>
+    <button id="winAgain"><span class="ua">Зіграти ще раз</span><span class="en">Play again</span></button>
+    <button class="ghost" id="changeLvl2"><span class="ua">Змінити швидкість</span><span class="en">Change speed</span></button>
+  </div>
+</div>
+
+<div class="pad">
+  <button class="u" data-d="up">▲</button><button class="l" data-d="left">◀</button>
+  <button class="d" data-d="down">▼</button><button class="r" data-d="right">▶</button>
+</div>
+<footer>
+  <a href="index.html"><span class="ua">← На головну</span><span class="en">← Home</span></a><br>
+  <span class="ua">Гра створена на основі ідеї JavaScript-Snake (P. Gillespie, MIT).</span><span class="en">Based on the idea of JavaScript-Snake (P. Gillespie, MIT).</span>
+</footer>
+
+<script>
+(() => {
+  // мова
+  const store = { get:k => { try { return localStorage.getItem(k); } catch(e) { return null; } }, set:(k,v) => { try { localStorage.setItem(k,v); } catch(e) {} } };
+  (function(){ let l = store.get('lang-wide'); if (!l) l = (navigator.language||'uk').toLowerCase().indexOf('en')===0 ? 'en' : 'uk';
+    const set = x => { document.documentElement.lang = x; store.set('lang-wide', x); document.querySelectorAll('[data-setlang]').forEach(b => b.classList.toggle('on', b.dataset.setlang===x)); };
+    set(l); document.querySelectorAll('[data-setlang]').forEach(b => b.onclick = () => set(b.dataset.setlang)); })();
+  const en = () => document.documentElement.lang === 'en';
+  const MSG = {
+    wall:  ['Ланцюжок вийшов за межі мережі.', 'The chain left the network.'],
+    self:  ['Ланцюжок перетнув сам себе.', 'The chain ran into itself.'],
+    virus: ['Вірус заразив систему! Не відкривайте підозрілих вкладень 😉', 'A virus infected the system! Never open suspicious attachments 😉']
+  };
+  const msg = (k, n) => MSG[k][en() ? 1 : 0] + (en() ? ' Keys: ' : ' Ключів: ') + n + '.';
+
+  const GOAL = 15, N = 20;
+  const LEVELS = { 1:{ms:300}, 2:{ms:210}, 3:{ms:140} };
+  let level = +store.get('wide-level') || 1;
+
+  const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+  const T = cv.width / N;
+  const $ = id => document.getElementById(id);
+  $('goal').textContent = GOAL;
+  let best = +store.get('wide-best') || 0; $('best').textContent = best;
+
+  let chain, dir, nextDir, key, viruses, score, timer, state = 'idle';
+  const DIRS = { up:[0,-1], down:[0,1], left:[-1,0], right:[1,0] };
+
+  const rnd = () => ({ x:Math.floor(Math.random()*N), y:Math.floor(Math.random()*N) });
+  const occupied = p => chain.some(s => s.x===p.x && s.y===p.y) || viruses.some(s => s.x===p.x && s.y===p.y) || (key && key.x===p.x && key.y===p.y);
+  function freeCell(minDist) {
+    for (let i=0;i<500;i++) { const p = rnd(); if (occupied(p)) continue;
+      if (minDist && Math.abs(p.x-chain[0].x)+Math.abs(p.y-chain[0].y) < minDist) continue; return p; }
+    return rnd();
+  }
+  function reset() { chain = [{x:10,y:10},{x:9,y:10},{x:8,y:10}]; dir = nextDir = 'right'; score = 0; viruses = []; key = null; key = freeCell(); $('score').textContent = 0; }
+  const speed = () => LEVELS[level].ms;
+
+  function begin() { ['start','over','win'].forEach(i => $(i).classList.remove('show')); reset(); state = 'run'; loop(); }
+  function loop() { clearTimeout(timer); if (state==='run') timer = setTimeout(() => { step(); draw(); loop(); }, speed()); }
+
+  function step() {
+    dir = nextDir; const [dx,dy] = DIRS[dir]; const h = { x: chain[0].x+dx, y: chain[0].y+dy };
+    if (h.x<0||h.y<0||h.x>=N||h.y>=N) return lose('wall');
+    if (chain.some(s => s.x===h.x && s.y===h.y)) return lose('self');
+    if (viruses.some(v => v.x===h.x && v.y===h.y)) return lose('virus');
+    chain.unshift(h);
+    if (key && h.x===key.x && h.y===key.y) {
+      score++; $('score').textContent = score;
+      if (score > best) { best = score; store.set('wide-best', best); $('best').textContent = best; }
+      if (score >= GOAL) { draw(); return finish(); }
+      key = freeCell();
+      if (score % 3 === 0 && viruses.length < 6) viruses.push(freeCell(4));
+    } else chain.pop();
+  }
+  function lose(k) { state='over'; $('overTxt').textContent = msg(k, score); $('over').classList.add('show'); }
+  function finish() { state='won'; $('win').classList.add('show'); }
+
+  // ---------- малювання ----------
+  const rr = (x,y,w,h,r,fill) => { ctx.beginPath(); ctx.roundRect(x,y,w,h,r); ctx.fillStyle=fill; ctx.fill(); };
+  function drawGrid() {
+    ctx.fillStyle = '#102c57'; ctx.fillRect(0,0,cv.width,cv.height);
+    ctx.strokeStyle = 'rgba(120,170,255,.10)'; ctx.lineWidth = 1;
+    for (let i=1;i<N;i++){ ctx.beginPath(); ctx.moveTo(i*T,0); ctx.lineTo(i*T,cv.height); ctx.moveTo(0,i*T); ctx.lineTo(cv.width,i*T); ctx.stroke(); }
+  }
+  function drawBlock(x,y,i) {
+    const px=x*T, py=y*T; rr(px+2,py+2,T-4,T-4,5, i%2 ? '#2f6fd0' : '#3f86ee');
+    rr(px+7,py+7,T-14,T-14,3,'rgba(255,255,255,.28)');
+    ctx.fillStyle='rgba(11,42,85,.55)'; ctx.fillRect(px+T/2-1.5,py+10,3,T-20);
+  }
+  function drawHead(s) {
+    const px=s.x*T, py=s.y*T; rr(px+1,py+1,T-2,T-2,6,'#ffc20e');
+    ctx.strokeStyle='#0b2a55'; ctx.lineWidth=3; ctx.lineCap='round'; ctx.lineJoin='round';
+    ctx.beginPath(); ctx.moveTo(px+T*.28,py+T*.54); ctx.lineTo(px+T*.45,py+T*.7); ctx.lineTo(px+T*.74,py+T*.32); ctx.stroke();
+  }
+  function drawVirus(v) {
+    const px=v.x*T, py=v.y*T; rr(px+3,py+3,T-6,T-6,4,'#e5484d');
+    ctx.fillStyle='#fff'; ctx.font='bold 12px monospace'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('☠', px+T/2, py+T/2+1);
+  }
+  function drawKey(k) {
+    const pulse = 1+Math.sin(Date.now()/180)*0.07, cx=k.x*T+T/2, cy=k.y*T+T/2;
+    ctx.save(); ctx.translate(cx,cy); ctx.scale(pulse,pulse);
+    ctx.fillStyle='rgba(255,194,14,.22)'; ctx.beginPath(); ctx.arc(0,0,T*.46,0,7); ctx.fill();
+    ctx.strokeStyle='#ffc20e'; ctx.fillStyle='#ffc20e'; ctx.lineWidth=3; ctx.lineCap='round';
+    ctx.beginPath(); ctx.arc(-5,-1,4.2,0,7); ctx.stroke();               // кільце ключа
+    ctx.beginPath(); ctx.moveTo(-1,-1); ctx.lineTo(8,-1); ctx.stroke();  // стрижень
+    ctx.beginPath(); ctx.moveTo(5,-1); ctx.lineTo(5,3); ctx.moveTo(8,-1); ctx.lineTo(8,3); ctx.stroke(); // зубці
+    ctx.restore();
+  }
+  function draw() {
+    drawGrid(); viruses.forEach(drawVirus); if (key) drawKey(key);
+    for (let i=chain.length-1;i>=1;i--) drawBlock(chain[i].x, chain[i].y, i);
+    drawHead(chain[0]);
+  }
+
+  // ---------- керування ----------
+  const turn = d => { const opp = { up:'down', down:'up', left:'right', right:'left' }; if (opp[d] !== dir) nextDir = d; };
+  const keys = { ArrowUp:'up', ArrowDown:'down', ArrowLeft:'left', ArrowRight:'right', w:'up', s:'down', a:'left', d:'right', W:'up', S:'down', A:'left', D:'right' };
+  addEventListener('keydown', e => {
+    if (keys[e.key]) { e.preventDefault(); if (state==='idle') begin(); turn(keys[e.key]); }
+    else if (e.key === ' ') { e.preventDefault();
+      if (state==='run') state='pause'; else if (state==='pause') { state='run'; loop(); } else if (state==='idle'||state==='over'||state==='won') begin(); }
+  });
+  document.querySelectorAll('.pad button').forEach(b => b.addEventListener('click', () => { if (state==='run') turn(b.dataset.d); }));
+  let sx, sy;
+  cv.addEventListener('touchstart', e => { sx=e.touches[0].clientX; sy=e.touches[0].clientY; }, {passive:true});
+  cv.addEventListener('touchend', e => { const dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy;
+    if (Math.max(Math.abs(dx),Math.abs(dy))<20) return; turn(Math.abs(dx)>Math.abs(dy) ? (dx>0?'right':'left') : (dy>0?'down':'up')); }, {passive:true});
+  document.querySelectorAll('.lvl').forEach(b => b.onclick = () => { level = +b.dataset.l; store.set('wide-level', level); begin(); });
+  $('againBtn').onclick = $('winAgain').onclick = begin;
+  const toMenu = () => { ['over','win'].forEach(i => $(i).classList.remove('show')); $('start').classList.add('show'); state = 'idle'; reset(); draw(); };
+  $('changeLvl1').onclick = $('changeLvl2').onclick = toMenu;
+
+  reset(); draw(); setInterval(() => { if (state!=='run') draw(); }, 100);
+  window.__game = { get state(){return state}, get score(){return score}, win(){ score=GOAL-1; key={x:chain[0].x+1,y:chain[0].y}; } };
+})();
+</script>
+</body>
+</html>
